@@ -4,290 +4,111 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>معركة اللمبة - الملك ميشع</title>
-    
     <style>
         body {
             margin: 0;
-            padding: 0;
             background-color: #050a15;
             color: white;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: sans-serif;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
+            justify-content: center;
             min-height: 100vh;
-            transition: background-color 0.8s ease;
-            overflow: hidden;
-        }
-
-        /* طبقة الظلام */
-        .overlay {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: radial-gradient(circle at center, transparent 10%, rgba(0,0,0,0.98) 50%);
-            pointer-events: none;
-            z-index: 10;
-            transition: opacity 0.8s ease;
-        }
-
-        body.light-on { background-color: #1a2a4a; }
-        body.light-on .overlay { opacity: 0.2; }
-
-        .container {
-            text-align: center;
-            z-index: 20;
-            width: 90%;
-            max-width: 600px;
         }
 
         /* اللمبة */
         .bulb {
-            width: 120px;
-            height: 120px;
-            background: radial-gradient(circle, #333, #111);
+            width: 100px;
+            height: 100px;
+            background: #333;
             border-radius: 50%;
-            margin: 0 auto 30px;
-            transition: all 0.3s ease;
-            position: relative;
-            border: 4px solid #222;
+            margin-bottom: 30px;
+            transition: 0.3s;
+            border: 3px solid #111;
         }
 
         .bulb.on {
-            background: radial-gradient(circle, #fff, #fffa8d, #f9d71c);
-            box-shadow: 0 0 80px #f9d71c, 0 0 120px rgba(249, 215, 28, 0.4);
-            border-color: #fff;
+            background: #f9d71c;
+            box-shadow: 0 0 50px #f9d71c;
         }
-
-        .bulb.exploded {
-            background: none !important;
-            box-shadow: none !important;
-            border: 2px dashed #555 !important;
-            opacity: 0.4;
-        }
-
-        .bulb.exploded::after {
-            content: "💨";
-            font-size: 40px;
-            position: absolute;
-            top: -20px; left: 50%;
-            transform: translateX(-50%);
-            animation: smokeUp 2s forwards;
-        }
-
-        @keyframes smokeUp {
-            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-            100% { opacity: 0; transform: translate(-50%, -40px) scale(2); }
-        }
-
-        /* الاهتزاز */
-        @keyframes shake {
-            0% { transform: translate(1px, 1px); }
-            50% { transform: translate(-2px, -1px); }
-            100% { transform: translate(1px, 1px); }
-        }
-        .shake-it { animation: shake 0.1s infinite; }
 
         /* الزر */
-        .switch-container { margin-bottom: 40px; }
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 100px; height: 50px;
+        .btn {
+            padding: 15px 40px;
+            font-size: 20px;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            background: #ff4d4d;
+            color: white;
+            font-weight: bold;
         }
-        .switch input { display: none; }
-        .slider {
-            position: absolute; cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #ff4d4d;
-            border-radius: 50px;
-            transition: 0.4s;
-            display: flex; align-items: center;
-            justify-content: space-between; padding: 0 10px;
-            font-weight: bold; font-size: 12px;
-        }
-        .slider:before {
-            position: absolute; content: "";
-            height: 38px; width: 38px;
-            left: 6px; bottom: 6px;
-            background-color: white;
-            border-radius: 50%; transition: 0.4s;
-        }
-        input:checked + .slider { background-color: #4CAF50; }
-        input:checked + .slider:before { transform: translateX(50px); }
-        .disabled-switch { pointer-events: none; opacity: 0.2; }
+
+        .btn.active { background: #4CAF50; }
 
         /* العدادات */
         .stats {
             display: flex;
-            justify-content: space-around;
-            gap: 10px;
+            gap: 20px;
+            margin-top: 40px;
         }
-        .stat-card {
-            border: 2px solid;
-            border-radius: 50%;
-            width: 100px; height: 100px;
-            display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-        }
-        .cyan { border-color: #00e5ff; color: #00e5ff; }
-        .orange { border-color: #ff9100; color: #ff9100; }
-        .purple { border-color: #d500f9; color: #d500f9; }
-        .label { font-size: 9px; color: #ccc; }
-        .value { font-size: 14px; font-weight: bold; }
 
-        .history-note {
-            margin-top: 30px;
-            font-size: 12px;
-            color: #555;
-            transition: color 0.8s;
+        .eye {
+            border: 2px solid #00e5ff;
+            padding: 15px;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
-        body.light-on .history-note { color: #aaa; }
+
+        .label { font-size: 10px; display: block; }
+        .value { font-size: 16px; font-weight: bold; }
     </style>
 </head>
-<body onclick="startAudio()">
+<body>
 
-    <div class="overlay"></div>
+    <div id="bulb" class="bulb"></div>
+    
+    <button id="toggleBtn" class="btn">تشغيل (OFF)</button>
 
-    <div class="container">
-        <div id="bulb" class="bulb"></div>
-
-        <div class="switch-container">
-            <label class="switch">
-                <input type="checkbox" id="toggleSwitch">
-                <span class="slider">
-                    <span>ON</span><span>OFF</span>
-                </span>
-            </label>
+    <div class="stats">
+        <div class="eye">
+            <span class="label">الآن</span>
+            <span class="value" id="online">0</span>
         </div>
-
-        <div class="stats">
-            <div class="stat-card cyan">
-                <span class="label">الآن</span>
-                <span id="currentVisitors" class="value">0</span>
-            </div>
-            <div class="stat-card orange">
-                <span class="label">الزوار</span>
-                <span id="totalVisitors" class="value">0</span>
-            </div>
-            <div class="stat-card purple">
-                <span class="label">الضغطات</span>
-                <span id="toggleCount" class="value">0</span>
-            </div>
+        <div class="eye" style="border-color: #ff9100;">
+            <span class="label">الزوار</span>
+            <span class="value" id="total">0</span>
         </div>
-
-        <div class="history-note">نقوش مملكة مؤاب - حضارة الملك ميشع</div>
+        <div class="eye" style="border-color: #d500f9;">
+            <span class="label">الضغطات</span>
+            <span class="value" id="clicks">0</span>
+        </div>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
-
     <script>
-        // 1. إعدادات Firebase
-        const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT.firebaseapp.com",
-            databaseURL: "https://YOUR_PROJECT.firebaseio.com",
-            projectId: "YOUR_PROJECT",
-            storageBucket: "YOUR_PROJECT.appspot.com",
-            messagingSenderId: "YOUR_ID",
-            appId: "YOUR_APP_ID"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database({
-  "rules": {
-    ".read": false,
-    ".write": false
-  }
-}
-note:
-);
-
-        // 2. العناصر والأصوات
         const bulb = document.getElementById('bulb');
-        const toggleSwitch = document.getElementById('toggleSwitch');
-        const clickSound = new Audio('https://www.soundjay.com/buttons/sounds/button-3.mp3');
-        const explosionSound = new Audio('https://www.myinstants.com/media/sounds/exp-short.mp3');
+        const btn = document.getElementById('toggleBtn');
+        let isOn = false;
 
-        let explosionActive = false;
-        let rapidClickCount = 0;
-        let lastToggleTime = Date.now();
-
-        function startAudio() { 
-            // لتفعيل الأصوات في المتصفحات
-            clickSound.play().then(() => { clickSound.pause(); });
-        }
-
-        // 3. التفاعل مع السيرفر
-        db.ref('bulbStatus').on('value', (snap) => {
-            if (explosionActive) return;
-            const isOn = snap.val();
-            const currentTime = Date.now();
-
-            if (currentTime - lastToggleTime < 250) rapidClickCount++;
-            else rapidClickCount = Math.max(0, rapidClickCount - 0.5);
-            
-            lastToggleTime = currentTime;
-
-            // اهتزاز وانفجار
-            if (rapidClickCount > 8) bulb.classList.add('shake-it');
-            else bulb.classList.remove('shake-it');
-
-            if (rapidClickCount > 25) { triggerExplosion(); return; }
-
-            // تحديث الشكل
+        btn.onclick = () => {
+            isOn = !isOn;
             if (isOn) {
-                document.body.classList.add('light-on');
                 bulb.classList.add('on');
-                toggleSwitch.checked = true;
+                btn.innerText = "إطفاء (ON)";
+                btn.classList.add('active');
             } else {
-                document.body.classList.remove('light-on');
                 bulb.classList.remove('on');
-                toggleSwitch.checked = false;
+                btn.innerText = "تشغيل (OFF)";
+                btn.classList.remove('active');
             }
-        });
-
-        // 4. إرسال الضغطات
-        toggleSwitch.addEventListener('change', function() {
-            clickSound.currentTime = 0;
-            clickSound.play();
-            db.ref('bulbStatus').set(this.checked);
-            if (this.checked) db.ref('globalToggleCount').transaction(c => (c || 0) + 1);
-        });
-
-        // 5. الانفجار
-        function triggerExplosion() {
-            explosionActive = true;
-            explosionSound.play();
-            bulb.classList.remove('on', 'shake-it');
-            bulb.classList.add('exploded');
-            document.querySelector('.switch-container').classList.add('disabled-switch');
-            db.ref('bulbStatus').set(false);
-
-            setTimeout(() => {
-                bulb.classList.remove('exploded');
-                document.querySelector('.switch-container').classList.remove('disabled-switch');
-                explosionActive = false;
-                rapidClickCount = 0;
-            }, 5000);
-        }
-
-        // 6. عدادات الزوار
-        const onlineRef = db.ref('online_users');
-        db.ref('.info/connected').on('value', (snap) => {
-            if (snap.val() === true) {
-                const myRef = onlineRef.push();
-                myRef.onDisconnect().remove();
-                myRef.set(true);
-                db.ref('totalVisitors').transaction(c => (c || 0) + 1);
-            }
-        });
-
-        onlineRef.on('value', s => document.getElementById('currentVisitors').innerText = s.numChildren());
-        db.ref('totalVisitors').on('value', s => document.getElementById('totalVisitors').innerText = (s.val() || 0).toLocaleString());
-        db.ref('globalToggleCount').on('value', s => document.getElementById('toggleCount').innerText = (s.val() || 0).toLocaleString());
-
+        };
     </script>
+
 </body>
 </html>
